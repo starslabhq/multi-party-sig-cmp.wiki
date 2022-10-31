@@ -1,4 +1,4 @@
-## 简介
+# 1 简介
 
 multi-party-sig-cmp是一款基于golang语言实现的MPC多签协议库，主要实现了ECDSA的分布式秘钥生成和签名。本库包含CMP、FROST、Doerner 3个MPC协议，
 并以生产化标准对CMP协议进行了测试和调优，包括以下5个子协议：
@@ -18,7 +18,7 @@ multi-party-sig-cmp是一款基于golang语言实现的MPC多签协议库，主�
 - 使用常量时间复杂度的密码学计算库
 - 加入了大量并行处理
 
-## 基础架构
+# 2 基础架构
 
 此算法协议库包含了基础的密码学组件、各协议组件以及将算法协议封装组合起来的Handler框架，包括密码学基础库(大整数运算、模运算、椭圆曲线运算)、MPC协议库(CMP、FROST、Doerner)、协议运行框架等
 
@@ -26,11 +26,11 @@ multi-party-sig-cmp是一款基于golang语言实现的MPC多签协议库，主�
 
 另外需要注意的是算法库不包含网络通信功能，但保留了算法框架与网络通信的调用接口，需要应用方自己实现参与方的网络通信功能。
 
-## 用法
+# 3 用法
 
 下面对本算法库的主要协议CMP做用法介绍，包含了CMP协议所需的输入数据、输出结果等
 
-### 核心数据结构
+## 3.1 核心数据结构
 核心数据结构包括算法运行所需的必要组件
 
 - `party.ID`: 每个参与方的ID，需要提前定义，以字符串的形式表示，并要确保每个参与方的ID不同，此外后期还会参与运算
@@ -102,7 +102,9 @@ type PreSignature struct {
 }
 ```
 - `pool.Pool`: 用于并行执行的协程组件
-### CMP协议接口
+
+## 3.2 CMP协议接口
+
 |协议名称|协议启动接口|返回结果|描述|
 |-|-|-|-|
 |秘钥生成|`cmp.Keygen(group curve.Curve, selfID party.ID, participants []party.ID, threshold int, pl *pool.Pool)`|`*cmp.Config`|用于生成所有参与方用于签名的的ECDSA私钥分片|
@@ -111,7 +113,7 @@ type PreSignature struct {
 |预签名|`cmp.Presign(config *cmp.Config, signers []party.ID, pl *pool.Pool)`|`*ecdsa.PreSignature`|用于产生与待签名消息无关的预签名分片|
 |预签名应用|`cmp.PresignOnline(config *cmp.Config, preSignature *ecdsa.PreSignature, messageHash []byte, pl *pool.Pool)`|`*ecdsa.Signature`|用预签名分片对给定`messageHash`进行签名|
 
-### 协议运行框架
+## 3.3 协议运行框架
 
 本算法库使用一个统一的协议运行框架来调用，即`protocol.handler`, 接口定义如下：
 ```go
@@ -172,7 +174,7 @@ type Handler interface {
   }
 ```
 
-### 接入网络
+## 3.4 接入网络
 
 从上面的示例中可以看出，用户唯一需要完成的就是网络相关的消息处理，即上面标有 `TODO` 的地方。网络模块需要有点对点传输以及可靠广播消息的功能。即如下接口：
 ```go
